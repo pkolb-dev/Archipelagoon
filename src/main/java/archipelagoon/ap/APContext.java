@@ -17,6 +17,8 @@ import io.github.archipelagomw.network.client.CreateAsHint;
 import legend.core.GameEngine;
 import legend.game.i18n.I18n;
 import legend.game.types.GameState52c;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.legendofdragoon.modloader.registries.RegistryId;
 
 import java.net.URISyntaxException;
@@ -26,17 +28,18 @@ import java.util.Map;
 import java.util.Objects;
 
 import static archipelagoon.Archipelagoon.ADDRESS_CONFIG;
-import static archipelagoon.Archipelagoon.LOCATION_STATE_REGISTRY;
 import static archipelagoon.Archipelagoon.PASSWORD_CONFIG;
 import static archipelagoon.Archipelagoon.SLOT_NAME_CONFIG;
 
 public class APContext {
   private static final APContext INSTANCE = new APContext();
+  private static final Logger LOGGER = LogManager.getFormatterLogger(APContext.class);
   private final APClient client;
   private final AdditionManager additionManager = AdditionManager.getInstance();
   private final MagicManager magicManager = MagicManager.getInstance();
   private final MessageManager messageManager = MessageManager.getInstance();
   private final DeathlinkManager deathlinkManager = DeathlinkManager.getInstance();
+  private List<LocationState> locationStates = List.of();
   private SlotData slotData;
 
   public APContext() {
@@ -90,6 +93,10 @@ public class APContext {
   }
 
   public void retrieveLocations() {
+    if(this.areLocationsInitialized()) {
+      return;
+    }
+
     final ArrayList<Long> locationIDs = new ArrayList<>(Locations.getStaticMap().keySet());
     locationIDs.addAll(DragoonLevels.getAllLocationIds());
     final var result = this.client.scoutLocations(locationIDs, CreateAsHint.NO);
@@ -120,8 +127,7 @@ public class APContext {
 
   public void checkEncounter(final RegistryId encounterRegistryId) {
     final long apId = Enemies.getAPLocationIdFromRegistryId(encounterRegistryId);
-    final List<LocationState> locationStates = GameEngine.CONFIG.getConfig(LOCATION_STATE_REGISTRY.get());
-    final LocationState locationState = locationStates.stream()
+    final LocationState locationState = this.getLocationStates().stream()
       .filter(ls -> ls.getLocationID() == apId)
       .findFirst()
       .orElse(null);
@@ -154,16 +160,12 @@ public class APContext {
   }
 
   public void applyLocationState(final Long locationId) {
-    final List<LocationState> locationStates = new ArrayList<>(GameEngine.CONFIG.getConfig(LOCATION_STATE_REGISTRY.get()));
-
-    for(final LocationState ls : locationStates) {
+    for(final LocationState ls : this.getLocationStates()) {
       if(ls.getLocationID() == locationId) {
         ls.setApplied(true);
         break;
       }
     }
-
-    GameEngine.CONFIG.setConfig(LOCATION_STATE_REGISTRY.get(), locationStates);
   }
 
   public void initAdditions(final GameState52c gameState) {
@@ -204,5 +206,21 @@ public class APContext {
 
   public void enableDeathlink() {
     this.client.setDeathLinkEnabled(true);
+  }
+
+  public List<LocationState> getLocationStates() {
+    return this.locationStates;
+  }
+
+  public void setLocationStates(final List<LocationState> locationList) {
+    this.locationStates = locationList;
+  }
+
+  public void setLocationsInitialized() {
+    this.client.setLocationsInitialized();
+  }
+
+  public boolean areLocationsInitialized() {
+    return this.client.areLocationsInitialized();
   }
 }
