@@ -23,6 +23,7 @@ import archipelagoon.randomizer.ShopManager;
 import archipelagoon.randomizer.StoryFlagManager;
 import legend.core.AddRegistryEvent;
 import legend.core.GameEngine;
+import legend.core.lang.I18nText;
 import legend.core.tags.BoolTag;
 import legend.core.tags.IntTag;
 import legend.core.tags.ListTag;
@@ -30,7 +31,6 @@ import legend.core.tags.LongTag;
 import legend.core.tags.MapTag;
 import legend.core.tags.StringTag;
 import legend.core.tags.Tag;
-import legend.core.lang.I18nText;
 import legend.game.Scus94491BpeSegment_800b;
 import legend.game.characters.LevelUpSource;
 import legend.game.combat.BattleTransitionMode;
@@ -78,8 +78,8 @@ import legend.game.saves.ConfigPresetEntry;
 import legend.game.saves.ConfigRegistryEvent;
 import legend.game.saves.ConfigStorageLocation;
 import legend.game.saves.ReadSaveDataEvent;
-import legend.game.saves.WriteSaveDataEvent;
 import legend.game.saves.StringConfigEntry;
+import legend.game.saves.WriteSaveDataEvent;
 import legend.game.scripting.ScriptLifecycleEvent;
 import legend.lodmod.LodBattleActions;
 import legend.lodmod.LodEncounters;
@@ -104,6 +104,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static legend.core.GameEngine.EVENTS;
 import static legend.core.GameEngine.MODS;
+import static legend.core.GameEngine.RENDERER;
 import static legend.game.SItem.buildUiRenderable;
 import static legend.game.Scus94491BpeSegment_8005.submapCut_80052c30;
 import static legend.game.Scus94491BpeSegment_8006.battleState_8006e398;
@@ -214,6 +215,7 @@ public class Archipelagoon {
     }
 
     try {
+      RENDERER.window().events().onClose(ctx::cleanUp);
       ctx.reconnect();
     } catch(final URISyntaxException e) {
       // Will only happen if the player submits a malformed URL
