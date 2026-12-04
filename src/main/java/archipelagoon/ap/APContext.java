@@ -317,4 +317,8 @@ public class APContext {
   public boolean areLocationsInitialized() {
     return this.client.areLocationsInitialized();
   }
+
+  public void cleanUp() {
+    this.client.close();
+  }
 }
