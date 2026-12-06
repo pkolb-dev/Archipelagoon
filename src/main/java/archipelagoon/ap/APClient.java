@@ -10,11 +10,21 @@ import java.net.URISyntaxException;
 
 public class APClient extends Client {
 
+  private boolean locationsInitialized = false;
+
   public APClient() {
     super();
     final String gameName = "The Legend of Dragoon";
     this.setGame(gameName);
     this.registerDefaultListeners();
+  }
+
+  public void setLocationsInitialized() {
+    this.locationsInitialized = true;
+  }
+
+  public boolean areLocationsInitialized() {
+    return this.locationsInitialized;
   }
 
   @Override
@@ -32,6 +42,10 @@ public class APClient extends Client {
     this.setName(slotName);
     this.setPassword(password);
     this.connect(host);
+  }
+
+  public boolean isAlreadyChecked(final Long location) {
+    return this.getLocationManager().getCheckedLocations().contains(location);
   }
 
   private void registerDefaultListeners() {
