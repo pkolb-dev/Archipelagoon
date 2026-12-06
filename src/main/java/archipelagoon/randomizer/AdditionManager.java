@@ -174,11 +174,26 @@ public final class AdditionManager {
     final int totalReceived = Collections.frequency(receivedItems, itemId);
     final Map<Integer, RegistryId> additions = ProgressiveAdditions.getAdditionsForChar(charId);
 
-    if(!additions.containsKey(totalReceived)) {
+    final GameState52c state = this.resolveState(null);
+
+    final CharacterData2c character = state.charData_32c.stream()
+      .filter(cd -> cd.template.getRegistryId().equals(charId))
+      .findFirst()
+      .orElse(null);
+
+    if(character == null) {
       return null;
     }
 
-    return additions.get(totalReceived);
+    for(int i = 1; i <= totalReceived; i++) {
+      final RegistryId registryId = additions.get(i);
+      final CharacterAdditionInfo additionInfo = character.getAdditionInfo(registryId);
+      if(additionInfo.getUnlockState() == UnlockState.LOCKED) {
+        return registryId;
+      }
+    }
+
+    return null;
   }
 
   public void checkAdditionLevelLocation(final RegistryId additionId, final int level, final CharacterData2c charData) {
