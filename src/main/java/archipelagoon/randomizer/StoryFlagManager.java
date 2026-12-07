@@ -29,7 +29,6 @@ public final class StoryFlagManager {
 
   public static int getCurrentSubmap() {
     if(current_submap == -1) {
-      LOGGER.warn("StoryFlagManager.getCurrentSubmap() returned a -1. Submap variable may not have been initialized yet.");
       return submapCut_80052c30;
     }
     return current_submap;
@@ -40,30 +39,31 @@ public final class StoryFlagManager {
   }
 
   public static void readScriptFlags(final ReadGlobalFlagsEvent event) {
+    final int submap = getCurrentSubmap();
     if(event.flagArray == ScriptFlagArrayEnum.FLAGS2) {
       switch(event.getFlagIndex()) {
         case StoryFlags.FOREST_MERCHANT_1, StoryFlags.FOREST_MERCHANT_2:
-          if(current_submap == Submaps.FOREST_MERCHANT) {
+          if(submap == Submaps.FOREST_MERCHANT) {
             event.flagValue = false;
           }
           break;
         case StoryFlags.NEST_OF_DRAGON_PLANT:
-          if(current_submap == Submaps.NEST_OF_DRAGON_PLANT) {
+          if(submap == Submaps.NEST_OF_DRAGON_PLANT) {
             event.flagValue = event.flagValue && hasGood(LodGoods.LIFE_WATER.getId());
           }
           break;
         case StoryFlags.NEST_OF_DRAGON_LIFE_WATER:
-          if(current_submap == Submaps.NEST_OF_DRAGON_LIFE_WATER) {
+          if(submap == Submaps.NEST_OF_DRAGON_LIFE_WATER) {
             event.flagValue = event.flagValue && hasGood(LodGoods.WATER_BOTTLE.getId());
           }
           break;
         case StoryFlags.HELLENA_SHANA_DOOR:
-          if(current_submap == Submaps.HELLENA_ELEVATOR) {
+          if(submap == Submaps.HELLENA_ELEVATOR) {
             event.flagValue = event.flagValue && hasGood(LodGoods.PRISON_KEY.getId());
           }
           break;
         case StoryFlags.FURNI_BOAT:
-          if(current_submap == Submaps.FURNI_HOTEL) {
+          if(submap == Submaps.FURNI_HOTEL) {
             event.flagValue = event.flagValue & hasGood(LodGoods.BOAT_LICENSE.getId());
           }
           break;
@@ -71,7 +71,7 @@ public final class StoryFlagManager {
     } else if(event.flagArray == ScriptFlagArrayEnum.FLAGS1) {
       switch(event.getFlagIndex()) {
         case StoryFlags.PRAIRIE_CLIFF_TREE:
-          if(current_submap == Submaps.PRAIRIE_CLIFF_TREE) {
+          if(submap == Submaps.PRAIRIE_CLIFF_TREE) {
             event.flagValue = event.flagValue && hasGood(LodGoods.AXE_FROM_THE_SHACK.getId());
           }
           break;
@@ -85,9 +85,10 @@ public final class StoryFlagManager {
 
   public static void handleScriptFlagsChanged(final ScriptFlags1ChangedEvent event) {
     final APContext ctx = APContext.getContext();
+    final int submap = getCurrentSubmap();
     switch(event.index) {
       case StoryFlags.PRAIRIE_CLIFF_TREE:
-        if(current_submap == Submaps.PRAIRIE_SHACK_INSIDE) {
+        if(submap == Submaps.PRAIRIE_SHACK_INSIDE) {
           ctx.checkLocation(GoodsLocations.getAPLocationId(LodGoods.AXE_FROM_THE_SHACK.getId()));
         }
         break;
@@ -96,18 +97,20 @@ public final class StoryFlagManager {
 
   public static void handleScriptFlagsChanged(final ScriptFlags2ChangedEvent event) {
     final APContext ctx = APContext.getContext();
+    final int submap = getCurrentSubmap();
     switch(event.index) {
       case StoryFlags.HELLENA_SHANA_DOOR:
-        if(current_submap == Submaps.HELLENA_PRISON_KEY_ROOM) {
+        if(submap == Submaps.HELLENA_PRISON_KEY_ROOM) {
           ctx.checkLocation(GoodsLocations.getAPLocationId(LodGoods.PRISON_KEY.getId()));
         }
         break;
       case StoryFlags.GOOD_SPIRITS_PURCHASED:
-        if(current_submap == Submaps.BALE_BAR) {
+        if(submap == Submaps.BALE_BAR) {
+          ctx.checkLocation(GoodsLocations.getAPLocationId(LodGoods.GOOD_SPIRITS.getId()));
           break;
         }
       case StoryFlags.HOAX_POST_INVASION:
-        if(current_submap == Submaps.HOAX_INVASION) {
+        if(submap == Submaps.HOAX_INVASION) {
           final ArrayList<Long> goodsList = new ArrayList<>();
           goodsList.add(GoodsLocations.getAPLocationId(LodGoods.RED_DRAGOON_SPIRIT.getId()));
           goodsList.add(GoodsLocations.getAPLocationId(LodGoods.DARK_DRAGOON_SPIRIT.getId()));
@@ -115,22 +118,22 @@ public final class StoryFlagManager {
         }
         break;
       case StoryFlags.GOLD_D_SPIRIT_OBTAINED:
-        if(current_submap == Submaps.LOHAN_MERCHANT) {
+        if(submap == Submaps.LOHAN_MERCHANT) {
           ctx.checkLocation(GoodsLocations.getAPLocationId(LodGoods.GOLD_DRAGOON_SPIRIT.getId()));
         }
         break;
       case StoryFlags.NEST_OF_DRAGON_LIFE_WATER:
-        if(current_submap == Submaps.LOHAN_MERCHANT) {
+        if(submap == Submaps.LOHAN_MERCHANT) {
           ctx.checkLocation(GoodsLocations.getAPLocationId(LodGoods.WATER_BOTTLE.getId()));
         }
         break;
       case StoryFlags.NEST_OF_DRAGON_PLANT:
-        if(current_submap == Submaps.NEST_OF_DRAGON_LIFE_WATER) {
+        if(submap == Submaps.NEST_OF_DRAGON_LIFE_WATER) {
           ctx.checkLocation(GoodsLocations.getAPLocationId(LodGoods.LIFE_WATER.getId()));
         }
         break;
       case StoryFlags.GREHAM_FEYRBRAND_DEFEATED:
-        if(current_submap == Submaps.NEST_OF_DRAGON_GREHAM_ROOM) {
+        if(submap == Submaps.NEST_OF_DRAGON_GREHAM_ROOM) {
           ctx.checkLocation(GoodsLocations.getAPLocationId(LodGoods.JADE_DRAGOON_SPIRIT.getId()));
         }
         break;
