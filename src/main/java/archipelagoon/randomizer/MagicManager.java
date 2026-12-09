@@ -110,6 +110,10 @@ public class MagicManager {
           info = cd.getSpellInfo(registryId);
         }
 
+        if (info == null) {
+          continue;
+        }
+
         info.setUnlockState(UnlockState.UNLOCKED, state.timestamp_a0);
       }
     });
@@ -163,15 +167,38 @@ public class MagicManager {
     final int totalReceived = Collections.frequency(receivedItems, itemId);
     final Map<Integer, RegistryId> spells = ProgressiveSpells.getSpellsForChar(charId);
 
-    if(!spells.containsKey(totalReceived)) {
+    final GameState52c state = this.resolveState(null);
+    final CharacterData2c character = state.charData_32c.stream()
+      .filter(cd -> cd.template.getRegistryId().equals(charId))
+      .findFirst()
+      .orElse(null);
+
+    if(character == null) {
       return null;
     }
 
-    return spells.get(totalReceived);
+    for(int i = 1; i <= totalReceived; i++) {
+      final RegistryId registryId = spells.get(i);
+      final CharacterSpellInfo spellInfo = character.getSpellInfo(registryId);
+      if(spellInfo.getUnlockState() == UnlockState.LOCKED) {
+        return registryId;
+      }
+    }
+
+    return null;
   }
 
   private CharacterSpellInfo getDartMagic(final GameState52c state, final RegistryId spellRegistryId) {
-    final DartCharacterData dartData = (DartCharacterData)state.charData_32c.getFirst();
+    final CharacterData2c character = state.charData_32c.stream()
+      .filter(cd -> cd.template.getRegistryId().equals(LodCharacterTemplates.DART.getId()))
+      .findFirst()
+      .orElse(null);
+
+    if(character == null) {
+      return null;
+    }
+
+    final DartCharacterData dartData = (DartCharacterData)character;
     final boolean isDivineSpell = spellRegistryId == LodSpells.DIVINE_DG_BALL.getId() || spellRegistryId == LodSpells.DIVINE_DG_CANNON.getId();
     if(isDivineSpell) {
       return dartData.getDivineSpellInfo(spellRegistryId);

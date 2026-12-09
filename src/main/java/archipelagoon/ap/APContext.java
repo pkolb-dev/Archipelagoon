@@ -19,8 +19,10 @@ import io.github.archipelagomw.ClientStatus;
 import io.github.archipelagomw.flags.ItemsHandling;
 import io.github.archipelagomw.network.client.CreateAsHint;
 import legend.core.GameEngine;
+import legend.game.characters.CharacterData2c;
 import legend.game.i18n.I18n;
 import legend.game.types.GameState52c;
+import legend.lodmod.LodCharacterTemplates;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.legendofdragoon.modloader.registries.RegistryId;
@@ -36,6 +38,7 @@ import static archipelagoon.Archipelagoon.ADDRESS_CONFIG;
 import static archipelagoon.Archipelagoon.PASSWORD_CONFIG;
 import static archipelagoon.Archipelagoon.SLOT_NAME_CONFIG;
 import static archipelagoon.data.tables.ProgressiveDartSpirit.DART_PROGRESSIVE_SPIRIT_ITEM_ID;
+import static legend.game.Scus94491BpeSegment_800b.gameState_800babc8;
 
 public class APContext {
   private static final APContext INSTANCE = new APContext();
@@ -251,11 +254,24 @@ public class APContext {
     final int totalReceived = Collections.frequency(receivedItems, itemId);
     final Map<Integer, RegistryId> spiritMap = ProgressiveDartSpirit.getStaticMap();
 
-    if(!spiritMap.containsKey(totalReceived)) {
+    final GameState52c state = gameState_800babc8;
+    final CharacterData2c character = state.charData_32c.stream()
+      .filter(cd -> cd.template.getRegistryId().equals(LodCharacterTemplates.DART.getId()))
+      .findFirst()
+      .orElse(null);
+
+    if(character == null) {
       return null;
     }
 
-    return spiritMap.get(totalReceived);
+    for(int i = 1; i <= totalReceived; i++) {
+      final RegistryId registryId = spiritMap.get(i);
+      if(!gameState_800babc8.goods_19c.has(GameEngine.REGISTRIES.goods.getEntry(registryId))) {
+        return registryId;
+      }
+    }
+
+    return null;
   }
 
   public void enableDeathlink() {
