@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import static archipelagoon.ap.mapping.locations.Shops.EARLY_SHOP_LOCATIONS;
 import static legend.lodmod.LodItems.ANGELS_PRAYER;
 import static legend.lodmod.LodItems.BODY_PURIFIER;
 import static legend.lodmod.LodItems.HEALING_POTION;
@@ -30,21 +31,31 @@ public final class ShopManager {
     return INSTANCE;
   }
 
-  public static int getItemPrice(final Random rand, final double weight) {
+  private static int getItemPrice(final Random rand, final int min, final int max, final double weight) {
+    final int basePrice = rand.nextInt(min, max + 1);
+
+    final int price = (int)Math.round(basePrice - (basePrice - min) * weight);
+    return Math.clamp(price, min, max);
+  }
+
+  public static int getEarlyItemPrice(final Random rand, final double weight) {
+    final APContext ctx = APContext.getContext();
+    final SlotData slotData = ctx.getSlotData();
+
+    final int min = slotData.minimumShopPrice;
+    final int max = slotData.minimumShopPrice + 30;
+
+    return getItemPrice(rand, min, max, weight);
+  }
+
+  public static int getItemPrice(final Random rand) {
     final APContext ctx = APContext.getContext();
     final SlotData slotData = ctx.getSlotData();
 
     final int min = slotData.minimumShopPrice;
     final int max = slotData.maximumShopPrice;
 
-    final int range = max - min;
-    final double offset = rand.nextDouble() * range;
-    final int price = min + (int)Math.round(weight * offset);
-    return Math.clamp(price, min, max);
-  }
-
-  public static int getItemPrice(final Random rand) {
-    return getItemPrice(rand, 1);
+    return getItemPrice(rand, min, max, 0);
   }
 
   public List<ShopScreen.ShopEntry<?>> getRepeatConsumables() {
@@ -81,15 +92,15 @@ public final class ShopManager {
 
     final int shopSeed = Shops.getShopIndex(shop.getRegistryId());
     final Random rand = new Random(slotData.slotSeed + shopSeed);
-    final double weight = Math.pow(rand.nextDouble(), 6);
+    final double weight = rand.nextDouble();
 
     for(final LocationState locationState : slots) {
       final int price;
 
-      if(Shops.isPermanentShop(shop.getRegistryId())) {
-        price = getItemPrice(rand);
+      if(EARLY_SHOP_LOCATIONS.contains(shop.getRegistryId())) {
+        price = getEarlyItemPrice(rand, weight);
       } else {
-        price = getItemPrice(rand, weight);
+        price = getItemPrice(rand);
       }
 
       final APInventoryEntry entry = new APInventoryEntry(locationState);
