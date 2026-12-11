@@ -142,9 +142,6 @@ public class APContext {
   }
 
   public void retrieveLocations() {
-    if(this.areLocationsInitialized()) {
-      return;
-    }
     final ArrayList<Long> locationIDs = new ArrayList<>(Locations.getStaticSet());
     final var result = this.client.scoutLocations(locationIDs, CreateAsHint.NO);
   }
