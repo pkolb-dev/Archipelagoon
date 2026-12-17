@@ -8,7 +8,6 @@ import legend.core.GameEngine;
 import legend.game.modding.events.inventory.ScriptFlags1ChangedEvent;
 import legend.game.modding.events.inventory.ScriptFlags2ChangedEvent;
 import legend.game.modding.events.scripting.ReadGlobalFlagsEvent;
-import legend.game.modding.events.submap.SubmapWarpEvent;
 import legend.game.scripting.ScriptFlagArrayEnum;
 import legend.lodmod.LodGoods;
 import org.apache.logging.log4j.LogManager;
@@ -22,20 +21,12 @@ import static legend.game.Scus94491BpeSegment_800b.gameState_800babc8;
 
 public final class StoryFlagManager {
   private static final Logger LOGGER = LogManager.getFormatterLogger(StoryFlagManager.class);
-  private static int current_submap = -1;
 
   private StoryFlagManager() {
   }
 
   public static int getCurrentSubmap() {
-    if(current_submap == -1) {
-      return submapCut_80052c30;
-    }
-    return current_submap;
-  }
-
-  public static void submapWarpListener(final SubmapWarpEvent event) {
-    current_submap = event.submapCut;
+    return submapCut_80052c30;
   }
 
   public static void readScriptFlags(final ReadGlobalFlagsEvent event) {

@@ -493,7 +493,7 @@ public class Archipelagoon {
 
   @EventListener
   public void submapWarpListener(final SubmapWarpEvent event) {
-    StoryFlagManager.submapWarpListener(event);
+    // TODO: send bounce packet for poptracker/tracking stuff
   }
 
   @EventListener
@@ -545,6 +545,7 @@ public class Archipelagoon {
     try {
       switch(StoryFlagManager.getCurrentSubmap()) {
         case Submaps.VALLEY_OF_CORRUPTED_GRAVITY_POST_VIRAGE:
+        case Submaps.HOME_OF_GIGANTO_SAVE_ROOM:
         case Submaps.HOME_OF_GIGANTO_GEHRICH_ROOM:
         case Submaps.HOME_OF_GIGANTO_BELOW_THRONE:
           break;
