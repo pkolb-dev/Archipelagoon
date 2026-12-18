@@ -153,6 +153,7 @@ public final class Submaps {
   public static final int ULARA_CHARLE_HOME = 520;
   public static final int ROUGE_BACK = 568;
   public static final int ROUGE_FRONT_CHEST = 566;
+  public static final int AGLIS_FINAL_TELEPORT_ROOM = 572;
   public static final int AGLIS_TELEPORTER_ROOM_1 = 573;
   public static final int AGLIS_TELEPORTER_ROOM_2 = 574;
   public static final int AGLIS_RESEARCH_ROOM = 575;
