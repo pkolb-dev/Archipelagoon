@@ -51,6 +51,7 @@ public class APContext {
   private final CharacterManager characterManager = CharacterManager.getInstance();
   private final ChestManager chestManager = ChestManager.getInstance();
   private List<LocationState> locationStates = List.of();
+  private Long itemIndex = 0L;
   private SlotData slotData;
 
   public APContext() {
@@ -97,6 +98,11 @@ public class APContext {
     final String deathMessage = I18n.translate(Archipelagoon.MOD_ID + ".ap.event.deathlink", source, cause);
     this.messageManager.displayMessage(deathMessage);
     this.deathlinkManager.receiveDeathlink();
+  }
+
+  public void triggerGameOver(final String deathMessage) {
+    this.deathlinkManager.receiveDeathlink();
+    this.messageManager.displayMessage(deathMessage);
   }
 
   public void sendDeathlink() {
@@ -333,5 +339,13 @@ public class APContext {
 
   public void cleanUp() {
     this.client.close();
+  }
+
+  public long getItemIndex() {
+    return this.itemIndex;
+  }
+
+  public void setItemIndex(final Long itemIndex) {
+    this.itemIndex = itemIndex;
   }
 }

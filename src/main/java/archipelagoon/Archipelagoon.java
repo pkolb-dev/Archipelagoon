@@ -18,6 +18,7 @@ import archipelagoon.icons.APIconUiType;
 import archipelagoon.interfaces.LloydInterface;
 import archipelagoon.interfaces.LloydNotLoaded;
 import archipelagoon.randomizer.AdditionManager;
+import archipelagoon.randomizer.CharacterManager;
 import archipelagoon.randomizer.MagicManager;
 import archipelagoon.randomizer.ShopManager;
 import archipelagoon.randomizer.StoryFlagManager;
@@ -32,11 +33,13 @@ import legend.core.tags.MapTag;
 import legend.core.tags.StringTag;
 import legend.core.tags.Tag;
 import legend.game.Scus94491BpeSegment_800b;
+import legend.game.characters.CharacterData2c;
 import legend.game.characters.LevelUpSource;
 import legend.game.combat.BattleTransitionMode;
 import legend.game.combat.deff.RegisterDeffsEvent;
 import legend.game.combat.effects.TransformationMode;
 import legend.game.combat.ui.GatherBattleActionsEvent;
+import legend.game.i18n.I18n;
 import legend.game.inventory.Good;
 import legend.game.inventory.GoodsRegistryEvent;
 import legend.game.inventory.GoodsSource;
@@ -48,6 +51,7 @@ import legend.game.modding.coremod.CoreEngineStateTypes;
 import legend.game.modding.coremod.config.QuickTextMode;
 import legend.game.modding.events.RenderEvent;
 import legend.game.modding.events.battle.BattleEndedEvent;
+import legend.game.modding.events.battle.BattleStartedEvent;
 import legend.game.modding.events.battle.EnemyRewardsEvent;
 import legend.game.modding.events.characters.AdditionUnlockEvent;
 import legend.game.modding.events.characters.CloneCharacterEvent;
@@ -82,6 +86,7 @@ import legend.game.saves.StringConfigEntry;
 import legend.game.saves.WriteSaveDataEvent;
 import legend.game.scripting.ScriptLifecycleEvent;
 import legend.lodmod.LodBattleActions;
+import legend.lodmod.LodCharacterTemplates;
 import legend.lodmod.LodEncounters;
 import legend.lodmod.LodGoods;
 import org.apache.logging.log4j.LogManager;
@@ -187,7 +192,7 @@ public class Archipelagoon {
   @EventListener
   public void gameStateChangeListener(final EngineStateChangeEvent event) {
     final APContext ctx = APContext.getContext();
-    if(event.engineState.type.getRegistryId() == CoreEngineStateTypes.TITLE.getId()) {
+    if(event.engineState.type.getRegistryId().equals(CoreEngineStateTypes.TITLE.getId())) {
       ctx.disconnect();
     }
   }
@@ -242,7 +247,10 @@ public class Archipelagoon {
       locationStatesTag.add(lsTag);
     });
 
+    final LongTag itemIndexTag = new LongTag(ctx.getItemIndex());
+
     mapTag.set("location_states", locationStatesTag);
+    mapTag.set("item_index", itemIndexTag);
     event.add(new RegistryId(MOD_ID, "save_data"), mapTag);
   }
 
@@ -274,6 +282,12 @@ public class Archipelagoon {
     final APContext ctx = APContext.getContext();
     ctx.setLocationStates(locationStateList);
     ctx.setLocationsInitialized();
+    // compat for playtest - remove afterwards.
+    if(saveData.get("item_index") == null) {
+      ctx.setItemIndex(GameEngine.CONFIG.getConfig(LAST_ITEM_INDEX.get()));
+    } else {
+      ctx.setItemIndex(saveData.get("item_index").asLong().get());
+    }
   }
 
   @EventListener
@@ -443,6 +457,33 @@ public class Archipelagoon {
   }
 
   @EventListener
+  public void battleStartedListener(final BattleStartedEvent event) {
+    final APContext ctx = APContext.getContext();
+    if(event.encounter.getRegistryId().equals(LodEncounters.ENCOUNTER_MICHAEL_MICHAEL_CORE_.getId())) {
+      boolean hasRoseInParty = false;
+      for(final Integer i : Scus94491BpeSegment_800b.gameState_800babc8.charIds_88) {
+        final CharacterData2c charData = Scus94491BpeSegment_800b.gameState_800babc8.charData_32c.get(i);
+        if(charData.template.getRegistryId().equals(LodCharacterTemplates.ROSE.getId())) {
+          hasRoseInParty = true;
+          break;
+        }
+      }
+      if(!hasRoseInParty) {
+        final String deathMessage = I18n.translate(Archipelagoon.MOD_ID + ".ap.missingCharacter", "Rose");
+        ctx.triggerGameOver(deathMessage);
+      }
+    }
+    for(final Integer i : Scus94491BpeSegment_800b.gameState_800babc8.charIds_88) {
+      final CharacterData2c charData = Scus94491BpeSegment_800b.gameState_800babc8.charData_32c.get(i);
+
+      if(charData != null && !CharacterManager.hasCharacter(charData)) {
+        final String deathMessage = I18n.translate(Archipelagoon.MOD_ID + ".ap.invalidCharacter", charData.getName().get());
+        ctx.triggerGameOver(deathMessage);
+      }
+    }
+  }
+
+  @EventListener
   public void battleEnded(final BattleEndedEvent event) {
     final APContext ctx = APContext.getContext();
     final ArrayList<RegistryId> heroCompEncounters = new ArrayList<>(List.of(
@@ -454,7 +495,7 @@ public class Archipelagoon {
     ));
 
     final RegistryId encounterId = event.encounter.getRegistryId();
-    if(battleState_8006e398.hasAlivePlayers() || heroCompEncounters.contains(encounterId)) {
+    if(!battleState_8006e398.hasAliveMonsters() || heroCompEncounters.contains(encounterId)) {
       ctx.handleEncounter(encounterId);
       return;
     }
@@ -466,7 +507,22 @@ public class Archipelagoon {
 
   @EventListener
   public void gatherBattleActionsListener(final GatherBattleActionsEvent event) {
-    if(Scus94491BpeSegment_800b.encounter.getRegistryId() != LodEncounters.ENCOUNTER_LLOYD.getId()) {
+    final ArrayList<RegistryId> encounters = new ArrayList<>(List.of(
+      LodEncounters.ENCOUNTER_GORGAGA.getId(),
+      LodEncounters.ENCOUNTER_SERFIUS.getId(),
+      LodEncounters.ENCOUNTER_DANTON.getId(),
+      LodEncounters.ENCOUNTER_ATLOW.getId(),
+      LodEncounters.ENCOUNTER_LLOYD.getId(),
+      LodEncounters.ENCOUNTER_DEATH_ROSE.getId(),
+      LodEncounters.ENCOUNTER_MICHAEL_MICHAEL_CORE_.getId(),
+      LodEncounters.ENCOUNTER_CLAIRE_CLAIRE.getId(),
+      LodEncounters.ENCOUNTER_INDORA.getId(),
+      LodEncounters.ENCOUNTER_DARK_DOEL_LIGHT_SWORD_SHADOW_BLADE.getId(),
+      LodEncounters.ENCOUNTER_MICHAEL_MICHAEL_CORE_.getId(),
+      LodEncounters.ENCOUNTER_ARCHANGEL.getId()
+    ));
+
+    if(!encounters.contains(Scus94491BpeSegment_800b.encounter.getRegistryId())) {
       return;
     }
 
@@ -548,6 +604,11 @@ public class Archipelagoon {
         case Submaps.HOME_OF_GIGANTO_SAVE_ROOM:
         case Submaps.HOME_OF_GIGANTO_GEHRICH_ROOM:
         case Submaps.HOME_OF_GIGANTO_BELOW_THRONE:
+        case Submaps.MOON_DEATH_ROSE:
+        case Submaps.MOON_CLAIRE:
+        case Submaps.MOON_INDORA:
+        case Submaps.MOON_DOEL:
+        case Submaps.MOON_ARCHANGEL:
           break;
         default:
           event.characterIndex = event.gameState.charIds_88.getInt(event.activePartySlot);

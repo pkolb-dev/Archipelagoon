@@ -176,11 +176,16 @@ public final class Submaps {
   public static final int DIVINE_TREE_HEALING_ROOM = 589;
   public static final int MOON_FOREST = 604;
   public static final int MOON_SNOW = 606;
+  public static final int MOON_DEATH_ROSE = 607;
   public static final int MOON_MININTOS_HOMES = 608;
   public static final int MOON_MININTOS_PATH = 609;
   public static final int MOON_SOUTH_PATH = 739;
   public static final int MOON_GIGANTOS_HOME = 738;
   public static final int MOON_MICHAELS_REALM_2 = 616;
+  public static final int MOON_CLAIRE = 611;
+  public static final int MOON_INDORA = 614;
+  public static final int MOON_DOEL = 596;
+  public static final int MOON_ARCHANGEL = 729;
   public static final int MOON_TV_ROOM_2 = 731;
   public static final int MOON_VIRAGE_SAVE_ROOM = 734;
 
