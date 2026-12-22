@@ -1,7 +1,7 @@
 package archipelagoon.ap.events;
 
-import archipelagoon.ap.APContext;
 import archipelagoon.ap.APClient;
+import archipelagoon.ap.APContext;
 import archipelagoon.ap.mapping.LocationState;
 import io.github.archipelagomw.events.ArchipelagoEventListener;
 import io.github.archipelagomw.events.LocationInfoEvent;
@@ -15,9 +15,6 @@ public class LocationInfoListener {
   @ArchipelagoEventListener
   public void onLocationInfoEvent(final LocationInfoEvent event) {
     final APContext context = APContext.getContext();
-    if(context.areLocationsInitialized()) {
-      return;
-    }
 
     final List<LocationState> locationList = new ArrayList<>();
     final Set<Long> checkedLocations = APClient.client.getLocationManager().getCheckedLocations();

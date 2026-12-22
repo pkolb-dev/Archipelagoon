@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 
 public final class Shops {
+  public static final List<RegistryId> EARLY_SHOP_LOCATIONS = new ArrayList<>();
   private static final Map<RegistryId, Map<Integer, Long>> PERMA_SHOP_LOCATIONS = new LinkedHashMap<>();
   private static final Map<RegistryId, Map<Integer, Long>> MISSABLE_SHOP_LOCATIONS = new LinkedHashMap<>();
   private static final Map<RegistryId, Map<Integer, Long>> SHOP_LOCATIONS = new LinkedHashMap<>();
@@ -62,6 +63,10 @@ public final class Shops {
     missableShops.add(LodShops.VOLCANO_ITEM_SHOP.getId());
     missableShops.add(LodShops.HELLENA_02_ITEM_SHOP.getId());
     missableShops.add(LodShops.BLACK_CASTLE_ITEM_SHOP.getId());
+
+    EARLY_SHOP_LOCATIONS.add(LodShops.HELLENA_01_ITEM_SHOP.getId());
+    EARLY_SHOP_LOCATIONS.add(LodShops.FOREST_ITEM_SHOP.getId());
+    EARLY_SHOP_LOCATIONS.add(LodShops.HELLENA_02_ITEM_SHOP.getId());
 
     long currId = BASE_ID;
     for(final RegistryId shop : permaShops) {

@@ -1,5 +1,7 @@
 package archipelagoon.randomizer;
 
+import archipelagoon.ap.APContext;
+import archipelagoon.ap.mapping.items.Characters;
 import legend.game.characters.CharacterData2c;
 import legend.game.characters.LevelUpSource;
 import legend.game.characters.StatCollection;
@@ -13,6 +15,7 @@ import legend.lodmod.LodMod;
 import org.legendofdragoon.modloader.registries.RegistryId;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import static legend.game.Scus94491BpeSegment_800b.gameState_800babc8;
 import static legend.lodmod.LodMod.ATTACK_AVOID_STAT;
@@ -31,6 +34,18 @@ public final class CharacterManager {
 
   public static CharacterManager getInstance() {
     return INSTANCE;
+  }
+
+  public static boolean hasCharacter(final CharacterData2c charData) {
+    final APContext ctx = APContext.getContext();
+    final List<Long> receivedItems = ctx.getReceivedItemIDs();
+
+    final Long itemId = Characters.getItemId(charData.template.getRegistryId());
+    if(itemId == -1L) {
+      return false;
+    }
+
+    return receivedItems.contains(itemId);
   }
 
   public void lockCharacters(final GameState52c state) {
