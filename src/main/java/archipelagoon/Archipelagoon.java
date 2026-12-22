@@ -7,7 +7,6 @@ import archipelagoon.ap.mapping.locations.Additions;
 import archipelagoon.ap.mapping.locations.GoodsLocations;
 import archipelagoon.config.ArchipelagoConfigEntry;
 import archipelagoon.config.GoldMultiplierConfigEntry;
-import archipelagoon.config.ItemIndexConfigEntry;
 import archipelagoon.config.XpMultiplierConfigEntry;
 import archipelagoon.data.APInventoryEntry;
 import archipelagoon.data.APShopExtension;
@@ -136,7 +135,6 @@ public class Archipelagoon {
   public static final RegistryDelegate<StringConfigEntry> PASSWORD_CONFIG = CONFIG_REGISTRAR.register("password", () -> new StringConfigEntry("", 1, ConfigStorageLocation.CAMPAIGN, ConfigCategory.OTHER));
   public static final RegistryDelegate<XpMultiplierConfigEntry> XP_MULTIPLIER_CONFIG = CONFIG_REGISTRAR.register("xp_multiplier", XpMultiplierConfigEntry::new);
   public static final RegistryDelegate<GoldMultiplierConfigEntry> GOLD_MULTIPLIER_CONFIG = CONFIG_REGISTRAR.register("gold_multiplier", GoldMultiplierConfigEntry::new);
-  public static final RegistryDelegate<ItemIndexConfigEntry> LAST_ITEM_INDEX = CONFIG_REGISTRAR.register("last_item_index", () -> new ItemIndexConfigEntry(0));
   private static final Registrar<Item, ItemRegistryEvent> ITEM_REGISTRAR = new Registrar<>(GameEngine.REGISTRIES.items, MOD_ID);
   private static final Logger LOGGER = LogManager.getFormatterLogger(Archipelagoon.class);
   private LloydInterface lloydInterface = new LloydNotLoaded();
@@ -282,12 +280,7 @@ public class Archipelagoon {
     final APContext ctx = APContext.getContext();
     ctx.setLocationStates(locationStateList);
     ctx.setLocationsInitialized();
-    // compat for playtest - remove afterwards.
-    if(saveData.get("item_index") == null) {
-      ctx.setItemIndex(GameEngine.CONFIG.getConfig(LAST_ITEM_INDEX.get()));
-    } else {
-      ctx.setItemIndex(saveData.get("item_index").asLong().get());
-    }
+    ctx.setItemIndex(saveData.get("item_index").asLong().get());
   }
 
   @EventListener
