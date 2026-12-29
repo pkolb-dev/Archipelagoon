@@ -6,18 +6,16 @@ import archipelagoon.ap.mapping.locations.Shops;
 import archipelagoon.data.APInventoryEntry;
 import archipelagoon.data.APShopEntry;
 import archipelagoon.data.SlotData;
-import legend.core.GameEngine;
 import legend.game.inventory.InventoryEntry;
 import legend.game.inventory.ItemStack;
 import legend.game.inventory.screens.ShopScreen;
 import legend.game.types.Shop;
-import legend.lodmod.LodShops;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import static archipelagoon.Archipelagoon.LOCATION_STATE_REGISTRY;
+import static archipelagoon.ap.mapping.locations.Shops.EARLY_SHOP_LOCATIONS;
 import static legend.lodmod.LodItems.ANGELS_PRAYER;
 import static legend.lodmod.LodItems.BODY_PURIFIER;
 import static legend.lodmod.LodItems.HEALING_POTION;
@@ -33,19 +31,31 @@ public final class ShopManager {
     return INSTANCE;
   }
 
-  public static int getItemPrice(final Random rand, final double weight) {
+  private static int getItemPrice(final Random rand, final int min, final int max, final double weight) {
+    final int basePrice = rand.nextInt(min, max + 1);
+
+    final int price = (int)Math.round(basePrice - (basePrice - min) * weight);
+    return Math.clamp(price, min, max);
+  }
+
+  public static int getEarlyItemPrice(final Random rand, final double weight) {
     final APContext ctx = APContext.getContext();
     final SlotData slotData = ctx.getSlotData();
 
     final int min = slotData.minimumShopPrice;
-    final int max = slotData.maximumShopPrice + 1;
+    final int max = slotData.minimumShopPrice + 30;
 
-    return (int)(rand.nextInt(min, max) * weight);
+    return getItemPrice(rand, min, max, weight);
   }
 
   public static int getItemPrice(final Random rand) {
+    final APContext ctx = APContext.getContext();
+    final SlotData slotData = ctx.getSlotData();
 
-    return getItemPrice(rand, 1);
+    final int min = slotData.minimumShopPrice;
+    final int max = slotData.maximumShopPrice;
+
+    return getItemPrice(rand, min, max, 0);
   }
 
   public List<ShopScreen.ShopEntry<?>> getRepeatConsumables() {
@@ -74,29 +84,21 @@ public final class ShopManager {
     final SlotData slotData = ctx.getSlotData();
 
     final int numberOfSlots = slotData.getShopSlots(shop.getRegistryId());
-    final List<Long> shopSlots = Shops.getShopLocationIds(shop.getRegistryId().toString()).stream().limit(numberOfSlots).toList();
-    final List<LocationState> slots = GameEngine.CONFIG.getConfig(LOCATION_STATE_REGISTRY.get()).stream()
+    final List<Long> shopSlots = Shops.getShopLocationIds(shop.getRegistryId()).stream().limit(numberOfSlots).toList();
+    final List<LocationState> slots = ctx.getLocationStates().stream()
       .filter(ls -> shopSlots.contains(ls.getLocationID())).toList();
 
     final List<ShopScreen.ShopEntry<?>> entries = new ArrayList<>();
 
-    final int shopSeed = Shops.getShopIndex(shop.getRegistryId().toString());
+    final int shopSeed = Shops.getShopIndex(shop.getRegistryId());
     final Random rand = new Random(slotData.slotSeed + shopSeed);
-    final double weight = Math.pow(rand.nextDouble(), 3);
+    final double weight = rand.nextDouble();
 
     for(final LocationState locationState : slots) {
-      if(locationState.isApplied()) {
-        continue;
-      }
-
       final int price;
 
-      if(shop.getRegistryId() == LodShops.FOREST_ITEM_SHOP.getId()) {
-        price = getItemPrice(rand, weight);
-      } else if(shop.getRegistryId() == LodShops.HELLENA_01_ITEM_SHOP.getId()) {
-        price = getItemPrice(rand, weight);
-      } else if(shop.getRegistryId() == LodShops.HELLENA_02_ITEM_SHOP.getId()) {
-        price = getItemPrice(rand, weight);
+      if(EARLY_SHOP_LOCATIONS.contains(shop.getRegistryId())) {
+        price = getEarlyItemPrice(rand, weight);
       } else {
         price = getItemPrice(rand);
       }
