@@ -23,7 +23,23 @@ public final class Characters {
     CHARACTER_MAP.put(108_32010L, new RegistryId("lloyd_mod", "lloyd"));
   }
 
+  private Characters() {
+  }
+
   public static Map<Long, RegistryId> getStaticMap() {
     return Collections.unmodifiableMap(CHARACTER_MAP);
+  }
+
+  public static Long getItemId(final RegistryId registryId) {
+    Long result = -1L;
+    for(final Map.Entry<Long, RegistryId> entry : getStaticMap().entrySet()) {
+      final Long key = entry.getKey();
+      final RegistryId val = entry.getValue();
+      if(val.equals(registryId)) {
+        result = key;
+      }
+    }
+
+    return result;
   }
 }

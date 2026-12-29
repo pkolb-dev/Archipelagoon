@@ -32,7 +32,6 @@ public class APShopExtension extends ShopExtension<APInventoryEntry> {
 
   @Override
   public void drawShopRow(final ShopScreen screen, final Shop shop, final GameState52c gameState, final ShopScreen.ShopEntry<APInventoryEntry> entry, final int index, final int x, final int y) {
-    // TODO: this isn't updated after purchase.
     if(entry.item.isApplied) {
       renderText(I18n.translate(entry.item.getNameTranslationKey()), x + 20, y + 2, UI_TEXT_DISABLED);
     } else {

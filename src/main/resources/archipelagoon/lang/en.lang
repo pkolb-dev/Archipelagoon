@@ -38,6 +38,9 @@ archipelagoon.ap.event.item_received=Received\n%s\nfrom\n%s
 archipelagoon.ap.event.checkLocation=Sent\n%s\nto %s
 archipelagoon.ap.event.checkLocationChest=Sent %s\nto %s.
 
+archipelagoon.ap.invalidCharacter=Invalid Character\nused in fight:\n%s
+archipelagoon.ap.missingCharacter=Missing Required Character:\n%s
+
 archipelagoon.goods.law_making_license.name=Law Making License
 archipelagoon.goods.law_making_license.description=Allows laws to be made\nin Zenebatos
 archipelagoon.goods.law_launching_license.name=Law Launching License

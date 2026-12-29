@@ -20,7 +20,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-import static archipelagoon.Archipelagoon.LAST_ITEM_INDEX;
 import static archipelagoon.Archipelagoon.MOD_ID;
 import static legend.game.Scus94491BpeSegment_800b.gameState_800babc8;
 
@@ -29,19 +28,19 @@ public class ReceiveItemListener {
   public void onReceiveItem(final ReceiveItemEvent event) {
     final APContext ctx = APContext.getContext();
 
-    final long lastItemReceivedIndex = GameEngine.CONFIG.getConfig(LAST_ITEM_INDEX.get());
+    final long lastItemReceivedIndex = ctx.getItemIndex();
     if(event.getIndex() <= lastItemReceivedIndex) {
       return;
     }
 
     final RegistryId registryId = this.getProgressiveRegistryId(event.getItemID());
+    // guard clause - no match found, not supported.
     if(registryId == null) {
-      // no match found, not supported.
       return;
     }
 
     this.giveItem(registryId);
-    GameEngine.CONFIG.setConfig(LAST_ITEM_INDEX.get(), event.getIndex());
+    ctx.setItemIndex(event.getIndex());
 
     // guard clause - ignore messages for server given items
     if(event.getLocationID() == -2) {
