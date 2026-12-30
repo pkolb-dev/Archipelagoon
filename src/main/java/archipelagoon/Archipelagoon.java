@@ -488,7 +488,7 @@ public class Archipelagoon {
     ));
 
     final RegistryId encounterId = event.encounter.getRegistryId();
-    if(!battleState_8006e398.hasAliveMonsters() || heroCompEncounters.contains(encounterId)) {
+    if(heroCompEncounters.contains(encounterId) || battleState_8006e398.hasAlivePlayers()) {
       ctx.handleEncounter(encounterId);
       return;
     }

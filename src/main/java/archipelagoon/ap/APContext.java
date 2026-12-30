@@ -165,6 +165,10 @@ public class APContext {
       return;
     }
 
+    if(this.deathlinkManager.isDeathlinking()) {
+      return;
+    }
+
     this.checkEncounter(encounterRegistryId);
     this.tryGoal(encounterRegistryId);
   }
