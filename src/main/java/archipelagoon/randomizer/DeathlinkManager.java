@@ -51,6 +51,10 @@ public class DeathlinkManager {
     }
   }
 
+  public boolean isDeathlinking() {
+    return this.shouldHoldTrigger;
+  }
+
   private String getCause() {
     return "Party KO";
   }
